@@ -1,5 +1,6 @@
 import json
 import io
+import logging
 
 from fastapi import Response, status, HTTPException, Depends, APIRouter
 from typing import List, Optional
@@ -17,6 +18,8 @@ from langchain_openai import ChatOpenAI
 from langchain.chains import ConversationChain
 from langchain.memory import ConversationBufferMemory, ConversationSummaryBufferMemory
 
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(
     prefix="/conversation",
@@ -187,6 +190,7 @@ def start_conversation(memory_: schemas.MemoryCreate, db: Session = Depends(get_
 
     except Exception as e:
         print(f"An error occurred: {e}")
+        logger.error(f"Error processing request: {str(e)}")
         raise HTTPException(status_code=500, detail="Internal Server Error")
 
 
