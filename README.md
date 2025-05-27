@@ -1,2 +1,2 @@
-# Dbt-Openai-Api
+# dbtex-api
 Use FastAPI 

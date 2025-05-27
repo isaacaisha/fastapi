@@ -172,4 +172,8 @@ cython_debug/
 
 # Ignore .env file
 .env
+.env.prod
 .env/
+# ignore all .env files
+.env
+.env.*

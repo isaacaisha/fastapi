@@ -1,3 +1,5 @@
+# /home/siisi/dbtex-api/app/main.py
+
 import uvicorn
 import os
 import secrets
@@ -29,8 +31,6 @@ app.add_middleware(
 OPENAI_API_KEY = os.environ.get('OPENAI_API_KEY')
 # Generate a random secret key
 secret_key = secrets.token_hex(199)
-# Set it as the Flask application's secret key
-app.secret_key = OPENAI_API_KEY
 
 # Heroku provides the DATABASE_URL environment variable
 ADMIN_DATABASE_URL = os.environ['ADMIN_DATABASE_URL']

@@ -1,23 +1,6 @@
+# /home/siisi/dbtex-api/docker-compose-prod.yml
+
 services:
-  api:
-    image: isaacaisha/siisi
-    depends_on:
-      - postgres
-    ports: 
-      - "80:8000"
-    # command: uvicorn app.main:app --host 0.0.0.0 --port 8000
-    # env_file:
-    #   - ./.env
-    environment:
-      - OPENAI_API_KEY=${OPENAI_API_KEY}
-      - ADMIN_DATABASE_URL=${ADMIN_DATABASE_URL}
-      - ADMIN_HOST=${ADMIN_HOST}
-      - ADMIN_PORT=${ADMIN_PORT}
-      - ADMIN_DATABASE=${ADMIN_DATABASE}
-      - ADMIN_USER=${ADMIN_USER}
-      - ADMIN_PASSWORD=${ADMIN_PASSWORD}
-      - ADMIN_OAUTH2_SECRET_KEY=${OAUTH2_SECRET_KEY}
-      
   postgres:
     image: postgres:latest
     environment:
@@ -25,10 +8,22 @@ services:
       - POSTGRES_PASSWORD=${ADMIN_PASSWORD}
       # # To use pgAdmin
       - POSTGRES_DB=
-      # # To use Heroku
-      # - POSTGRES_PASSWORD=${ADMIN_PASSWORD}
+    #  # # To use Heroku
+    #  # - POSTGRES_PASSWORD=${ADMIN_PASSWORD}
+    env_file:
+      - .env.prod
     volumes:
       - postgres-db:/var/lib/postgresql/data
+      
+  api:
+    image: isaacaisha/siisi
+    depends_on:
+      - postgres
+    ports: 
+      - "8001:8000"
+    # command: uvicorn app.main:app --host 0.0.0.0 --port 8000
+    env_file:
+      - .env.prod
 
 volumes:
   postgres-db:
