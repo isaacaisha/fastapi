@@ -21,7 +21,7 @@ A FastAPI-based backend service for managing users and conversations, backed by 
 ## 📦 Project Structure
 
 ```text
-/home/siisi/dbtex-api
+/home/siisi-site/fastapi
 ├── app
 │   ├── config.py         # Pydantic settings
 │   ├── database.py       # SQLAlchemy engine & session
@@ -95,7 +95,7 @@ A FastAPI-based backend service for managing users and conversations, backed by 
    ```
 4. **Access via Nginx**
 
-   * Domain: `https://dbtex-api.siisi.online`
+   * Domain: `https://dbtex-api.siisi.site`
    * Ensure Nginx proxy targets the container port (e.g. 8001)
 
 ---

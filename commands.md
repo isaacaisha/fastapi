@@ -28,7 +28,7 @@ sudo certbot --nginx
 sudo ln -s /etc/nginx/sites-available/dbtex-api /etc/nginx/sites-enabled/
 
 sudo certbot certificates
-sudo certbot --nginx -d dbtex-api.siisi.online -d www.dbtex-api.siisi.online
+sudo certbot --nginx -d dbtex-api.siisi.site -d www.dbtex-api.siisi.site
 
 sudo openssl dhparam -out /etc/ssl/certs/dhparam.pem 2048
 
@@ -39,7 +39,7 @@ sudo certbot renew --dry-run
 sudo lsof -t -iTCP:8001 -sTCP:LISTEN | xargs sudo kill
 
 # Testing
-/home/siisi/dbtex-api/venv/bin/gunicorn -b 0.0.0.0:8079 main:app
+/home/siisi-site/fastapi/venv/bin/gunicorn -b 0.0.0.0:8079 main:app
 
 # Dockers
 <!-- Docker -->
@@ -50,15 +50,13 @@ sudo systemctl restart docker
 sudo systemctl status docker
 
 <!-- PROD -->
-cd /home/siisi/dbtex-api
+cd /home/siisi-site/fastapi
 git pull
 docker compose -f docker-compose-prod.yml pull
 docker-compose -f docker-compose-prod.yml down
-docker compose -f docker-compose-prod.yml up -d
 docker compose -f docker-compose-prod.yml up -d --build --remove-orphans
 
 <!-- DEV -->
 docker compose -f docker-compose-dev.yml pull
 docker-compose -f docker-compose-dev.yml down
-docker compose -f docker-compose-dev.yml up -d
 docker compose -f docker-compose-dev.yml up -d --build --remove-orphans

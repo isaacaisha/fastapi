@@ -1,10 +1,10 @@
-# /home/siisi/dbtex-api/docker-compose-dev.yml
+# /home/siisi-site/fastapi/docker-compose-dev.yml
 
 services:
   postgres:
     image: postgres:latest
     environment:
-      - POSTGRES_DB=siisi_api
+      - POSTGRES_DB=fastapi_db
       - POSTGRES_USER=postgres
       - POSTGRES_PASSWORD=Toure7Medina
     volumes:
@@ -24,10 +24,10 @@ services:
     # To use pgAdmin
     #environment:
     #  - OPENAI_API_KEY=${OPENAI_API_KEY}
-    #  - ADMIN_DATABASE_URL=postgresql://postgres:Toure7Medina@localhost:5432/siisi_api
+    #  - ADMIN_DATABASE_URL=postgresql://postgres:Toure7Medina@localhost:5432/fastapi_db
     #  - ADMIN_HOST=postgres
     #  - ADMIN_PORT=5432
-    #  - ADMIN_DATABASE=siisi_api
+    #  - ADMIN_DATABASE=fastapi_db
     #  - ADMIN_USER=postgres
     #  - ADMIN_PASSWORD=Toure7Medina
     #  - ADMIN_OAUTH2_SECRET_KEY=09d25e094faa6ca2556c818166b7a9563b93f7099f6f0f4caa6cf63b88e8d3e7
@@ -35,7 +35,7 @@ services:
   # postgres:
   #   image: postgres:latest
   #   environment:
-  #     - POSTGRES_DB=siisi_api
+  #     - POSTGRES_DB=fastapi_db
   #     - POSTGRES_USER=u12s4g1lu2ogt7
   #     - POSTGRES_PASSWORD=pd94e1410622cfaf5b2d31d24d1ea6a7ce841c4060118d72ec08d6cf2d8eed828
 
