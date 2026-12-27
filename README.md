@@ -1,20 +1,21 @@
-# DBTex API
+# AI Conversations API
 
-A FastAPI-based backend service for managing users and conversations, backed by PostgreSQL, Docker, and GitHub Actions CI/CD.
+Talk with an AI (Claude) through a REST API, keep the conversations and listen to the answers. Built with FastAPI, PostgreSQL, Docker and GitHub Actions.
 
-![Platform Demo](static/images/logo_ai.jpg)
+**Live demo:** [fastapi.siisi.site/docs](https://fastapi.siisi.site/docs)
+
+[![The interactive documentation of the API](static/images/api-docs.jpg)](https://fastapi.siisi.site/docs)
 
 ---
 
 ## 🚀 Features
 
-- * **User Management**: Secure user registration & retrieval with hashed passwords.
-- * **JWT Authentication**: OAuth2 password flow using `jose`.
-- * **Conversations & Memories**: CRUD endpoints for asking Claude (Anthropic) and keeping the answers, with daily limits.
-- * **Voting System**: Upvote/downvote conversations.
-- * **Dockerized**: Development & production Docker Compose configurations.
-- * **CI/CD**: Automated tests, Docker image build & push via GitHub Actions.
-- * **Thematic README**: This file!
+- **User Management**: Secure user registration & retrieval with hashed passwords.
+- **JWT Authentication**: OAuth2 password flow using `jose`.
+- **Conversations & Memories**: CRUD endpoints for asking Claude (Anthropic) and keeping the answers, with daily limits.
+- **Voting System**: Upvote/downvote conversations.
+- **Dockerized**: Development & production Docker Compose configurations.
+- **CI/CD**: Automated tests, Docker image build & push via GitHub Actions.
 
 ---
 
@@ -51,8 +52,8 @@ A FastAPI-based backend service for managing users and conversations, backed by 
 1. **Clone**
 
    ```bash
-   git clone git@github.com:YOUR_USERNAME/dbtex-api.git
-   cd dbtex-api
+   git clone https://github.com/isaacaisha/fastapi.git
+   cd fastapi
    ```
 
 2. **Dev environment**
@@ -95,14 +96,14 @@ A FastAPI-based backend service for managing users and conversations, backed by 
    ```
 4. **Access via Nginx**
 
-   * Domain: `https://dbtex-api.siisi.site`
+   * Domain: `https://fastapi.siisi.site`
    * Ensure Nginx proxy targets the container port (e.g. 8001)
 
 ---
 
 ## 🛠 CI/CD Pipeline
 
-- * **On push** or **PR**:
+- **On push** or **PR**:
 
   1. Run `pytest`
   2. Lint & type-check (optional)
@@ -114,16 +115,18 @@ A FastAPI-based backend service for managing users and conversations, backed by 
 
 ## 📝 API Endpoints
 
-| Method | Path                 | Description                       |
-| ------ | -------------------- | --------------------------------- |
-| POST   | `/users/`            | Create user (409 if email exists) |
-| GET    | `/users/{id}`        | Retrieve user by ID               |
-| POST   | `/login`             | Obtain JWT token                  |
-| GET    | `/conversation/`     | List conversations                |
-| POST   | `/conversation/`     | Create a conversation memory      |
-| PUT    | `/conversation/{id}` | Update a memory                   |
-| DELETE | `/conversation/{id}` | Delete a memory                   |
-| POST   | `/vote/`             | Upvote/downvote a memory          |
+| Method | Path                               | Description                          |
+| ------ | ---------------------------------- | ------------------------------------ |
+| POST   | `/users/`                          | Create a user (409 if email exists)  |
+| GET    | `/users/{id}`                      | Retrieve a user by ID                |
+| POST   | `/login`                           | Obtain a JWT token                   |
+| POST   | `/conversation/start`              | Ask a question and keep the answer   |
+| GET    | `/conversation/private`            | List your own conversations          |
+| GET    | `/conversation/summary`            | Summary of the conversation          |
+| GET    | `/conversation/audio`              | Listen to the answer                 |
+| PUT    | `/conversation/update/{id}`        | Update a conversation                |
+| DELETE | `/conversation/delete/{id}`        | Delete a conversation                |
+| POST   | `/vote/`                           | Like a conversation                  |
 
 Refer to the **automatic docs** at `/docs` for full schema details.
 
