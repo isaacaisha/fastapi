@@ -13,7 +13,7 @@ A FastAPI-based backend service for managing users and conversations, backed by 
 - * **Conversations & Memories**: CRUD endpoints for asking Claude (Anthropic) and keeping the answers, with daily limits.
 - * **Voting System**: Upvote/downvote conversations.
 - * **Dockerized**: Development & production Docker Compose configurations.
-- * **CI/CD**: Automated tests, Docker image build & push, Ubuntu server deployment via GitHub Actions.
+- * **CI/CD**: Automated tests, Docker image build & push via GitHub Actions.
 - * **Thematic README**: This file!
 
 ---
@@ -41,7 +41,7 @@ A FastAPI-based backend service for managing users and conversations, backed by 
 ├── .env.prod             # Prod environment variables
 ├── README.md             # ← this file
 └── .github/workflows
-    └── build_deploy.yml  # CI: test, build, push, deploy
+    └── build_deploy.yml  # CI: test, build, push
 ```
 
 ---
@@ -107,9 +107,8 @@ A FastAPI-based backend service for managing users and conversations, backed by 
   1. Run `pytest`
   2. Lint & type-check (optional)
   3. Build & push Docker image to Docker Hub
-  4. Deploy to the Ubuntu server via SSH
 
-> Edit secrets in GitHub settings: `ANTHROPIC_API_KEY`, `ADMIN_DATABASE_URL`, `DOCKER_HUB_USERNAME`, etc.
+> Secrets needed in GitHub settings: `DOCKER_HUB_USERNAME` and `DOCKER_HUB_TOKEN`. The tests need none.
 
 ---
 

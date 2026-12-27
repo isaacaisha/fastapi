@@ -1,6 +1,6 @@
 # /home/siisi-site/fastapi/.github/workflows/build_deploy.yml
 
-name: Build and Deploy Code
+name: Tests and Docker image
 
 on: [push, pull_request]
 
@@ -80,30 +80,3 @@ jobs:
 
       - name: Image digest
         run: echo ${{ steps.docker_build.outputs.digest }}
-
-  deploy:
-    runs-on: ubuntu-latest
-    needs: [build]
-    environment:
-      name: openai-dbt-api
-
-    steps:
-      - name: Checkout the code
-        uses: actions/checkout@v4
-        
-      - name: deploying to Ubuntu server
-        uses: appleboy/ssh-action@v1.0.3
-        with:
-          host: ${{ secrets.PROD_HOST }}
-          username: ${{ secrets.PROD_USERNAME }}
-          password: ${{ secrets.PROD_PASSWORD }}
-          #script: |
-          #  cd /home/siisi/siisi-unbuntu/src
-          #  git pull
-          #  echo ${{ secrets.PROD_PASSWORD }} | sudo -S systemctl restart api
-          script: |
-            cd /home/siisi-site/fastapi
-            git pull
-            # the live image is built on the server: pulling would bring back an old one
-            docker compose -f docker-compose-prod.yml up -d --no-build --pull never
-    
