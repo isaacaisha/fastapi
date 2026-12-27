@@ -12,7 +12,6 @@ from app import models
 load_dotenv()
 
 
-# SQLALCHEMY_DATABASE_URL = 'postgresql://postgres:Toure7Medina@localhost:5433/siisi_api_test'
 # Construct the SQLALCHEMY_DATABASE_URL using the settings
 SQLALCHEMY_DATABASE_URL = (
     f"postgresql://{settings.admin_user}:{settings.admin_password}@{settings.admin_host}:{settings.admin_port}/{settings.admin_database}_test"

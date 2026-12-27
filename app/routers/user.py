@@ -20,7 +20,6 @@ def create_user(user: schemas.UserCreate, db: Session = Depends(get_db)):
     db.add(new_user)
     db.commit()
     db.refresh(new_user)
-    print(f'new_user:\nEmail: {new_user.email}\nPassword: {new_user.password}\n')
 
     return new_user
 
@@ -32,8 +31,5 @@ def get_user(id: int, db: Session = Depends(get_db), current_user: int = Depends
     if not user:
         print(f'User with id: {id} does not exist')
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f'User with id: {id} does not exist')
-
-    print(f'id: {id}\nuser email: {user.email}\nuser password: {user.password}\n'
-          f'user created_at: {user.created_at}')
 
     return user

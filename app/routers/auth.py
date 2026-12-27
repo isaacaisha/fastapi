@@ -21,6 +21,5 @@ def login(user_credentials: OAuth2PasswordRequestForm = Depends(), db: Session =
 
     # Create a token
     access_token = oauth2.create_access_token(data={"user_id": user.id, "user_email": user.email})
-    print(f"'access_token':\n'{access_token}'\n'token_type': 'bearer'")
 
     return {"access_token": access_token, "token_type": "bearer"}
