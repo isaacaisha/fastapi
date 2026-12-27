@@ -7,9 +7,7 @@ from app.config import settings
 # url: pytest tests/test_users.py::test_root -v -s
 def test_root(client):
     response = client.get('/')
-    print(response.json())
-    print(response.json().get(f'Be Good | Doing Good | By Acting Good\n'))
-    assert response.json().get(f'Be Good | Doing Good | By Acting Good') == " ... Siisi-¡!¡-Chacal ... 🔥👌🏿😇💪🏿🔥 ..."
+    assert response.json()['documentation'] == '/docs'
     assert response.status_code == 200
 
 

@@ -1,4 +1,5 @@
 import json
+from datetime import datetime, timezone
 import io
 import logging
 
@@ -13,10 +14,10 @@ from ..models import Memory, joinedload
 from .. import models, schemas, oauth2
 from ..database import get_db
 
-from langchain_openai import ChatOpenAI 
-# from langchain.chat_models import ChatOpenAI
-from langchain.chains import ConversationChain
-from langchain.memory import ConversationBufferMemory, ConversationSummaryBufferMemory
+import anthropic
+
+from .. import ai
+from ..config import settings
 
 
 logger = logging.getLogger(__name__)
@@ -26,17 +27,14 @@ router = APIRouter(
     tags=['Conversations']
 )
 
-# Initialize an empty conversation chain
-llm = ChatOpenAI(temperature=0.0, model="gpt-4-turbo")  # Set your desired LLM model here
-memory = ConversationBufferMemory()
-conversation = ConversationChain(llm=llm, memory=memory, verbose=False)
-memory_summary = ConversationSummaryBufferMemory(llm=llm, max_token_limit=19)
-
-
-# Function to generate LLM response
-def generate_llm_response(user_message):
-    # Assuming 'conversation' is initialized as a ChatOpenAI object
-    return conversation.predict(input=user_message)
+def check_daily_limits(db: Session, user_id: int):
+    """The demo is public and every answer costs money: stop at a daily limit."""
+    today = datetime.now(timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0)
+    todays = db.query(func.count(Memory.id)).filter(Memory.created_at >= today)
+    if todays.filter(Memory.owner_id == user_id).scalar() >= settings.daily_messages_per_user \
+            or todays.scalar() >= settings.daily_messages_total:
+        raise HTTPException(status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+                            detail="Daily limit of the demo reached, please come back tomorrow")
 
 
 def convert_llm_response_to_audio(llm_response_text):
@@ -56,7 +54,7 @@ def convert_llm_response_to_audio(llm_response_text):
 @router.get("/", status_code=status.HTTP_201_CREATED)
 async def home():
 
-    return {"¡!¡ Be Good Doing Good By Acting Good ¡!¡": "Siisi Chacal 🔥👌🏿😇💪🏿🔥"}
+    return {"message": "Conversations API, see /docs"}
 
 
 # @router.get("/", status_code=status.HTTP_201_CREATED)
@@ -134,8 +132,6 @@ def get_private_conversations(db: Session = Depends(get_db), current_user=Depend
         # Append the MemoryResponse instance to the list
         memory_responses.append(memory_response)
 
-    print(f'private conversation:\n{memory_responses} 👌🏿\n')
-
     return memory_responses
 
 
@@ -150,48 +146,39 @@ def get_conversation_summary(db: Session = Depends(get_db), current_user=Depends
     head_summaries = conversation_summaries_all[:3]
     tail_summaries = conversation_summaries_all[-3:]
 
-    print(f'Conversation Summary Head:\n{head_summaries}\n\n'
-          f'Conversation Summary Tail:\n{tail_summaries} 👌🏿\n')
-
     return {"Conversation Summary Head": head_summaries, "Conversation Summary Tail": tail_summaries}
 
 
 @router.post("/start", status_code=status.HTTP_201_CREATED, response_model=schemas.MemoryResponse)
-def start_conversation(memory_: schemas.MemoryCreate, db: Session = Depends(get_db),
+def start_conversation(memory_: schemas.ConversationStart, db: Session = Depends(get_db),
                        current_user=Depends(oauth2.get_current_user)):
+    check_daily_limits(db, current_user.id)
+
+    previous = db.query(Memory).filter(Memory.owner_id == current_user.id) \
+        .order_by(Memory.id.desc()).limit(ai.HISTORY).all()
+    history = [(m.user_message, m.llm_response) for m in reversed(previous) if m.user_message and m.llm_response]
     try:
-        # Create a new memory record
-        new_memo = Memory(user_message=memory_.user_message, llm_response=memory_.llm_response,
-                          conversations_summary=memory_.conversations_summary, owner_id=current_user.id)
+        llm_response = ai.answer(memory_.user_message, history)
+        summary = ai.summarize(previous[0].conversations_summary if previous else "",
+                               memory_.user_message, llm_response)
+    except anthropic.APIError:
+        logger.exception("Claude did not answer")
+        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                            detail="The AI is not available right now, please try again later")
 
-        # Generate the LLM response
-        llm_response = generate_llm_response(memory_.user_message)
-        new_memo.llm_response = llm_response
+    new_memo = Memory(user_message=memory_.user_message, llm_response=llm_response,
+                      conversations_summary=summary, owner_id=current_user.id)
+    db.add(new_memo)
+    db.commit()
+    db.refresh(new_memo)
 
-        # Save the conversation context
-        memory_summary.save_context({"input": memory_.user_message}, {"output": llm_response})
-        conversations_summary = memory_summary.load_memory_variables({})
-        new_memo.conversations_summary = json.dumps(conversations_summary)
-
-        # Print debug information
-        print(f'omr.user_message:\n{memory_.user_message}\n')
-        print(f'llm_response:\n{llm_response}\n')
-        print(f'conversations_summary:\n{json.dumps(conversations_summary)}\n')
-        print(f'current_user.id: {current_user.id}\n')
-        print(f'current_user.email: {current_user.email}\n')
-
-        # Add and commit the new memory record
-        db.add(new_memo)
-        db.commit()
-        db.refresh(new_memo)
-
-        # Return the new memory record with the id field included
-        return new_memo
-
-    except Exception as e:
-        print(f"An error occurred: {e}")
-        logger.error(f"Error processing request: {str(e)}")
-        raise HTTPException(status_code=500, detail="Internal Server Error")
+    return schemas.MemoryResponse(
+        conversation_id=new_memo.id,
+        user_message=new_memo.user_message,
+        llm_response=new_memo.llm_response,
+        conversations_summary=new_memo.conversations_summary,
+        owner=schemas.UserOut(id=current_user.id, email=current_user.email, created_at=current_user.created_at),
+    )
 
 
 @router.get("/audio", status_code=status.HTTP_201_CREATED, response_model=List[schemas.MemoryResponse])
@@ -221,8 +208,6 @@ async def audio_response(db: Session = Depends(get_db), current_user=Depends(oau
 
         # Append the MemoryResponse instance to the list
         audio_responses.append(memory_response)
-
-    print(f'audio response:\n{audio_responses[-1:]}\n')
 
     return audio_responses[-1:]
 
@@ -259,9 +244,6 @@ async def play_audio_by_id(audio_record_id: int, db: Session = Depends(get_db)):
             }
         }
     }
-
-    # Print the indented JSON response
-    print(f'audio_data:\n{json.dumps(response_data, indent=4)}')
 
     # Return the audio file as a streaming response along with the audio record information
     return StreamingResponse(audio_data, media_type="audio/mpeg", headers={"X-Audio-Record": json.dumps(response_data["audio_record"])})
@@ -303,9 +285,6 @@ async def play_audio_by_id(audio_record_id: int, db: Session = Depends(get_db), 
             }
         }
     }
-
-    # Log the audio data and response data for debugging
-    print(f'audio_data:\n{json.dumps(response_data, indent=4)}')
 
     # Return the audio file as a streaming response along with the audio record information
     return StreamingResponse(audio_data, media_type="audio/mpeg", headers={"X-Audio-Record": json.dumps(response_data["audio_record"])})
@@ -402,7 +381,7 @@ def upd_conversation(id: int, updated_memory: schemas.MemoryUpdate, db: Session 
 
     if existing_memory.owner_id != current_user.id:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN,
-                            detail=f'Not authorized to perform requested action 😝 ¡!¡')
+                            detail=f'Not authorized to perform requested action')
 
     # Set the owner_id to the current_user.id
     updated_memory.owner_id = current_user.id
@@ -414,9 +393,6 @@ def upd_conversation(id: int, updated_memory: schemas.MemoryUpdate, db: Session 
 
     # Use Pydantic's model.dict() to convert the SQLAlchemy model to a dictionary
     memory_dict = schemas.MemoryResponse(**updated_memory.__dict__).model_dump()
-
-    # Logging the conversation update
-    print(f'Conversation with ID: {id} updated:\n{memory_dict}')
 
     return memory_dict
 
@@ -434,7 +410,7 @@ def del_conversation(id: int, db: Session = Depends(get_db), current_user=Depend
 
     if del_converse.owner_id != current_user.id:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN,
-                            detail=f'Not authorized to perform requested action 😝 ¡!¡')
+                            detail=f'Not authorized to perform requested action')
 
     del_converse_query.delete(synchronize_session=False)
     db.commit()

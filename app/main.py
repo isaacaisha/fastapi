@@ -16,7 +16,24 @@ _ = load_dotenv(find_dotenv())
 
 models.Base.metadata.create_all(bind=engine)
 
-app = FastAPI(debug=True)
+app = FastAPI(
+    title="AI Conversations API",
+    version="1.0.0",
+    summary="Talk with an AI, keep the conversations and listen to the answers.",
+    description="""
+REST API built with **FastAPI**, **PostgreSQL** and **Claude** (Anthropic).
+
+* **Users**: create an account; passwords are stored hashed
+* **Authentication**: OAuth2 with JWT access tokens
+* **Conversations**: ask a question, keep the history, get a summary, listen to the answer
+* **Votes**: like a conversation
+
+The demo is limited to 20 questions a day per user. To try it, create a user, then use the **Authorize** button.
+
+Built by [Mamadou Touré](https://siisi.site).
+""",
+    contact={"name": "Mamadou Touré", "url": "https://siisi.site"},
+)
 
 origins = ["*"]
 
@@ -28,7 +45,6 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-OPENAI_API_KEY = os.environ.get('OPENAI_API_KEY')
 # Generate a random secret key
 secret_key = secrets.token_hex(199)
 
@@ -43,8 +59,8 @@ app.include_router(vote.router)
 
 @app.get("/", status_code=status.HTTP_200_OK)
 async def root():
-    return {"Be Good | Doing Good | By Acting Good": " ... Siisi-¡!¡-Chacal ... 🔥👌🏿😇💪🏿🔥 ..."}
+    return {"name": app.title, "version": app.version, "documentation": "/docs"}
 
 
 if __name__ == "__main__":
-    uvicorn.run(app, host="0.0.0.0", port=int(os.environ.get("PORT", 8001)))
+    uvicorn.run(app, host="0.0.0.0", port=int(os.environ.get("PORT", 8000)))

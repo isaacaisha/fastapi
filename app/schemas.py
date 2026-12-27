@@ -13,6 +13,10 @@ class MemoryCreate(MemoryBase):
     pass
 
 
+class ConversationStart(BaseModel):
+    user_message: str = Field(..., min_length=1, max_length=2000, examples=["What can you tell me about Madrid?"])
+
+
 class UserOut(BaseModel):
     model_config = ConfigDict(extra='allow')
 

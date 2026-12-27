@@ -9,7 +9,7 @@ jobs:
     environment:
       name: openai-dbt-api
     env:
-      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
       ADMIN_DATABASE_URL: ${{ secrets.ADMIN_DATABASE_URL }}
       ADMIN_HOST: ${{ secrets.ADMIN_HOST }}
       ADMIN_PORT: ${{ secrets.ADMIN_PORT }}
@@ -111,6 +111,6 @@ jobs:
           script: |
             cd /home/siisi-site/fastapi
             git pull
-            docker compose -f docker-compose-prod.yml pull
-            docker compose -f docker-compose-prod.yml up -d
+            # the live image is built on the server: pulling would bring back an old one
+            docker compose -f docker-compose-prod.yml up -d --no-build --pull never
     

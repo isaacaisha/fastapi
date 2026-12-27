@@ -12,6 +12,13 @@ from app import models
 load_dotenv()
 
 
+@pytest.fixture(autouse=True)
+def fake_claude(monkeypatch):
+    """The tests never call the real AI: it would cost money and need a key."""
+    monkeypatch.setattr("app.ai.answer", lambda message, history: f"Answer to: {message} ({len(history)} before)")
+    monkeypatch.setattr("app.ai.summarize", lambda previous, message, reply: f"Summary of: {message}")
+
+
 # Construct the SQLALCHEMY_DATABASE_URL using the settings
 SQLALCHEMY_DATABASE_URL = (
     f"postgresql://{settings.admin_user}:{settings.admin_password}@{settings.admin_host}:{settings.admin_port}/{settings.admin_database}_test"

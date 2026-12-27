@@ -6,7 +6,7 @@ load_dotenv()
 
 # Define the Settings class
 class Settings(BaseSettings):
-    model_config = ConfigDict( env_file=".env")
+    model_config = ConfigDict( env_file=".env", extra="ignore")
 
     admin_host: str
     admin_port: int
@@ -17,7 +17,11 @@ class Settings(BaseSettings):
     admin_access_token_expire_minutes: int 
     admin_database_url: str
     admin_oauth2_secret_key: str
-    openai_api_key: str
+    anthropic_api_key: str = ""
+    anthropic_model: str = "claude-haiku-5-5"
+    # Limits of the public demo, to keep the bill small
+    daily_messages_per_user: int = 20
+    daily_messages_total: int = 100
 
 
 # Create an instance of the Settings class
