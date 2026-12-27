@@ -13,7 +13,7 @@ A FastAPI-based backend service for managing users and conversations, backed by 
 - * **Conversations & Memories**: CRUD endpoints for asking Claude (Anthropic) and keeping the answers, with daily limits.
 - * **Voting System**: Upvote/downvote conversations.
 - * **Dockerized**: Development & production Docker Compose configurations.
-- * **CI/CD**: Automated tests, Docker image build & push, Heroku & Ubuntu deployments via GitHub Actions.
+- * **CI/CD**: Automated tests, Docker image build & push, Ubuntu server deployment via GitHub Actions.
 - * **Thematic README**: This file!
 
 ---
@@ -107,7 +107,7 @@ A FastAPI-based backend service for managing users and conversations, backed by 
   1. Run `pytest`
   2. Lint & type-check (optional)
   3. Build & push Docker image to Docker Hub
-  4. Deploy to Heroku & Ubuntu via SSH
+  4. Deploy to the Ubuntu server via SSH
 
 > Edit secrets in GitHub settings: `ANTHROPIC_API_KEY`, `ADMIN_DATABASE_URL`, `DOCKER_HUB_USERNAME`, etc.
 
